@@ -6,21 +6,11 @@ bool beginCubeServo()
 
 static void moveCubePusher(int angle, unsigned long waitMs)
 {
-<<<<<<< HEAD
-   if (!writeCubeServo(angle))
-   {
-      abortMotion("Cube servo PWM failed");
-      return;
-   }
-
-   waitDuringRoute(waitMs);
-=======
   if (Board::cubeServoEnabled) {
     requireCubeServo();
     SV1.write(constrain(angle, 0, 180));
     delay(waitMs);
   }
->>>>>>> transfer
 }
 
 void wang1()
@@ -30,15 +20,9 @@ void wang1()
    const int pushAngle = 45;
 
    ao();
-<<<<<<< HEAD
-   moveCubePusher(homeAngle, 25);
-   moveCubePusher(dropAngle,200);
-   moveCubePusher(pushAngle, 150);
-=======
    moveCubePusher(homeAngle, 10);
    moveCubePusher(dropAngle, 250);
    moveCubePusher(pushAngle, 100);
->>>>>>> transfer
    moveCubePusher(homeAngle, 5);
 }
 
