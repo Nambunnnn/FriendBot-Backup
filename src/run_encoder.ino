@@ -26,8 +26,6 @@ static const float DRIVE_ACCELERATION = 95.0f;
 static const float DRIVE_DECELERATION = 180.0f;
 static const int MIN_APPROACH_SPEED = 22;
 
-<<<<<<< HEAD
-=======
 bool encoderLapLimitReached()
 {
   long leftCount;
@@ -67,7 +65,6 @@ static int speedForStoppingDistance(int speedLimit, int minimumSpeed, int32_t re
   return (int)lroundf(constrain(brakingSpeed, min(minimumSpeed, speedLimit), speedLimit));
 }
 
->>>>>>> transfer
 static int encoderApproachSpeed(int targetSpeed, long countsRemaining, long targetCounts)
 {
   if (countsRemaining <= 0 || targetCounts <= 0 || targetSpeed == 0)
@@ -95,31 +92,6 @@ void resetEncoderPID()
   encoderPID.pulseRate = 0.0f;
   encoderPID.previousTimeUs = micros();
 
-<<<<<<< HEAD
-  if (!updateCompass())
-    abortMotion("Gyro read failed before drive");
-  headingPID.targetYaw = isfinite(routeTargetYaw) ? routeTargetYaw : getCompassYaw();
-  headingPID.filteredYawRate = 0.0f;
-}
-
-void runEncoderPID(int baseSpeed)
-{
-  const float ENCODER_KP = 4.0f;
-  const float ENCODER_KI = 0.5f;
-  const float ENCODER_KD = 0.05f;
-
-  const float HEADING_KP = 15.0f;
-  const float HEADING_KD = 1.0f;
-  const float HEADING_DEADBAND = 0.05f;
-
-  const float MAX_ENCODER_CORRECTION = 8.0f;
-  const float MAX_HEADING_CORRECTION = 22.0f;
-  const float MAX_TOTAL_CORRECTION = 25.0f;
-
-  const float CORRECTION_SPEED_RATIO = 0.40f;
-  const float INTEGRAL_LIMIT = 4.0f;
-  const float ERROR_DEADBAND = 0.5f;
-=======
   if (gyroReady && !sampleCompass()) abortMotion("Gyro read failed before drive");
   headingPID.targetYaw = getCompassYaw();
   headingPID.integral = 0.0f;
@@ -152,9 +124,7 @@ static bool updateEncoderSpeeds(int baseSpeed, int &leftCommand, int &rightComma
   const float CORRECTION_SPEED_RATIO = gyroReady ? 0.50f : 0.45f;
   const float ENCODER_INTEGRAL_LIMIT = gyroReady ? 4.0f : 6.0f;
   const float ERROR_DEADBAND = 1.0f;
->>>>>>> transfer
   const float ERROR_RATE_FILTER_SECONDS = 0.05f;
-
   const unsigned long LOOP_US = 10000UL;
 
   // Keep gyro yaw integration accurate without OLED I2C stalls during driving.
@@ -192,33 +162,15 @@ static bool updateEncoderSpeeds(int baseSpeed, int &leftCommand, int &rightComma
   encoderPID.filteredErrorRate += filterAlpha * (errorRate - encoderPID.filteredErrorRate);
   encoderPID.previousError = error;
 
-<<<<<<< HEAD
-  float headingError = getCompassYaw() - headingPID.targetYaw;
-  while (headingError > 180.0f)
-    headingError -= 360.0f;
-  while (headingError < -180.0f)
-    headingError += 360.0f;
-  if (fabsf(headingError) < HEADING_DEADBAND)
-    headingError = 0.0f;
-  const float headingRateAlpha = dt / (0.05f + dt);
-  headingPID.filteredYawRate += headingRateAlpha *
-                                (getCompassRate() - headingPID.filteredYawRate);
-  // The first deliberate pivot establishes the mounted gyro's polarity.
-  const float leftSign = leftTurnYawSign == 0.0f ? 1.0f : leftTurnYawSign;
-  headingError *= leftSign;
-  const float headingRate = headingPID.filteredYawRate * leftSign;
-
-=======
   const bool integrating = fabsf(encoderPID.currentBaseSpeed) >= 5.0f && requestedSpeed != 0.0f;
   if (requestedSpeed == 0.0f)
   {
     encoderPID.integral = 0.0f;
     headingPID.integral = 0.0f;
   }
->>>>>>> transfer
   const float direction = (encoderPID.currentBaseSpeed < 0.0f) ? -1.0f : 1.0f;
   const float encoderCorrectionLimit = fminf(MAX_ENCODER_CORRECTION,
-                                             fabsf(encoderPID.currentBaseSpeed) * CORRECTION_SPEED_RATIO);
+                                              fabsf(encoderPID.currentBaseSpeed) * CORRECTION_SPEED_RATIO);
   const float encoderPTerm = ENCODER_KP * error;
   const float encoderDTerm = ENCODER_KD * encoderPID.filteredErrorRate;
   const float encoderUnsaturated = encoderPTerm + encoderPID.integral + encoderDTerm;
@@ -249,11 +201,7 @@ static bool updateEncoderSpeeds(int baseSpeed, int &leftCommand, int &rightComma
   }
 
   const float totalCorrectionLimit = fminf(MAX_TOTAL_CORRECTION,
-<<<<<<< HEAD
-                                           fabsf(encoderPID.currentBaseSpeed) * 0.45f);
-=======
                                             fabsf(encoderPID.currentBaseSpeed) * 0.50f);
->>>>>>> transfer
   // Positive yaw is a left turn. Increase left minus right to steer back.
   float encoderCorrection = direction * encoderPID.currentCorrection;
   if (gyroReady && fabsf(headingError) >= 0.5f && encoderCorrection * headingError < 0.0f)
@@ -269,20 +217,6 @@ static bool updateEncoderSpeeds(int baseSpeed, int &leftCommand, int &rightComma
     rightSpeed *= scale;
     leftSpeed *= scale;
   }
-<<<<<<< HEAD
-  int rightCommand = (int)lroundf(rightSpeed);
-  int leftCommand = (int)lroundf(leftSpeed);
-  if (requestedSpeed != 0.0f && encoderPID.currentBaseSpeed != 0.0f)
-  {
-    const int direction = encoderPID.currentBaseSpeed < 0.0f ? -1 : 1;
-    const int minimumCommand = min(MOTOR_START_KICK_PERCENT, MOTOR_SPEED_LIMIT);
-    const int minimumWheelCommand = min(abs(leftCommand), abs(rightCommand));
-    const int commonBoost = max(0, minimumCommand - minimumWheelCommand);
-    leftCommand += direction * commonBoost;
-    rightCommand += direction * commonBoost;
-  }
-  runfd(leftCommand, rightCommand);
-=======
   leftCommand = (int)lroundf(leftSpeed);
   rightCommand = (int)lroundf(rightSpeed);
   return true;
@@ -293,7 +227,6 @@ void runEncoderPID(int baseSpeed)
   int leftCommand, rightCommand;
   if (updateEncoderSpeeds(baseSpeed, leftCommand, rightCommand))
     runfd(leftCommand, rightCommand);
->>>>>>> transfer
 }
 
 void runHeadingPID(int baseSpeed)
@@ -301,42 +234,6 @@ void runHeadingPID(int baseSpeed)
   runEncoderPID(baseSpeed);
 }
 
-<<<<<<< HEAD
-static void waitForDriveToSettle()
-{
-  long lastLeft;
-  long lastRight;
-  readWheelEncoderCounts(lastLeft, lastRight);
-  const unsigned long startedAt = millis();
-  unsigned long stillSince = startedAt;
-  const char *unsettledReason = "Wheels did not settle";
-  while (millis() - stillSince < 40)
-  {
-    delay(5);
-    if (!sampleCompass())
-      abortMotion("Gyro signal lost while settling");
-    long left;
-    long right;
-    readWheelEncoderCounts(left, right);
-    if (left != lastLeft || right != lastRight)
-    {
-      unsettledReason = "Wheels did not settle";
-      lastLeft = left;
-      lastRight = right;
-      stillSince = millis();
-    }
-    if (fabsf(getCompassRate()) > 2.5f)
-    {
-      unsettledReason = "Gyro did not settle";
-      stillSince = millis();
-    }
-    if (millis() - startedAt >= 700)
-      abortMotion(unsettledReason);
-  }
-}
-
-=======
->>>>>>> transfer
 void stopEncoderDrive()
 {
   encoderPID.integral = 0.0f;
@@ -618,8 +515,7 @@ void run_encoder_bridge(int wheel_count) ///  สำหรับขึ้นส�
 /////////////////////////////////////////////////////////////////
 void run_encoder_ranad(int speed_con, int wheel_count) // สำหรับ ถอยหลังข้ามทางตะเกียบ
 {
-  if (speed_con == 0 || wheel_count <= 0)
-  {
+  if (speed_con == 0 || wheel_count <= 0) {
     ao();
     return;
   }
@@ -709,105 +605,6 @@ static void turnEncoderPivot(int degrees, bool turnRight)
 
 void turnGyroDegrees(float degrees, bool turnRight)
 {
-<<<<<<< HEAD
-  const int TURN_POWER_PERCENT = (turnRight) ? 75 : 100;
-  constexpr int APPROACH_POWER_PERCENT = 100;
-  constexpr float TURN_TOLERANCE = 0.4f;
-  const float magnitude = fabsf(degrees);
-  if (!isfinite(magnitude))
-    abortMotion("Invalid turn angle");
-
-  stopDrive();
-  waitForDriveToSettle();
-  if (magnitude <= TURN_TOLERANCE)
-    return;
-
-  if (!sampleCompass())
-    abortMotion("Gyro read failed before turn");
-
-  const float startYaw = getCompassYaw();
-  // Relative calls can follow a deliberate realignment. Carry only the last turn's residual.
-  const float referenceYaw = isfinite(routeTargetYaw) ? routeTargetYaw : startYaw + lastTurnErrorYaw;
-  const float signedDegrees = turnRight ? -magnitude : magnitude;
-  const unsigned long startedAt = millis();
-  const unsigned long timeoutMs = static_cast<unsigned long>(
-      fmin(UINT32_MAX / 2U, fmax(5000.0, magnitude * 100.0 + 3000.0)));
-  float coastSeconds = 0.003f;
-  bool driving = false;
-  bool drivingRight = turnRight;
-  unsigned long driveStartedAt = startedAt;
-
-  while (millis() - startedAt < timeoutMs)
-  {
-    const unsigned long previousSample = lastCompassSample;
-    if (!sampleCompass() || lastCompassSample - previousSample > COMPASS_SAMPLE_LIMIT_US)
-      abortMotion("Gyro signal lost during turn");
-
-    const float yaw = getCompassYaw();
-    if (leftTurnYawSign == 0.0f)
-    {
-      // Learn only after a commanded move from rest, then reuse for both directions.
-      const float travel = yaw - startYaw;
-      if (driving && fabsf(travel) >= 0.8f)
-        leftTurnYawSign = copysignf(1.0f, travel) * (turnRight ? -1.0f : 1.0f);
-      else
-      {
-        const float power = APPROACH_POWER_PERCENT + 2.5f * magnitude + 0.12f * (millis() - startedAt);
-        setPivotTurn(turnRight, lroundf(fminf(power, TURN_POWER_PERCENT)));
-        driving = true;
-        delay(2);
-        continue;
-      }
-    }
-
-    // Use unwrapped yaw so commands larger than a half turn keep their direction.
-    const float targetYaw = referenceYaw + signedDegrees * leftTurnYawSign;
-    const float error = (targetYaw - yaw) * leftTurnYawSign;
-    const float remaining = fabsf(error);
-    const bool needRight = error < 0.0f;
-    const float rate = getCompassRate();
-    const float closingRate = rate * leftTurnYawSign * (needRight ? -1.0f : 1.0f);
-    const float coastDegrees = fmaxf(0.0f, closingRate * coastSeconds);
-
-    if (remaining <= TURN_TOLERANCE ||
-        (driving && (drivingRight != needRight || remaining <= coastDegrees)))
-    {
-      stopDrive();
-      waitForDriveToSettle();
-      const float settledYaw = getCompassYaw();
-      const float finalError = (targetYaw - settledYaw) * leftTurnYawSign;
-      if (fabsf(finalError) <= TURN_TOLERANCE)
-      {
-        lastTurnErrorYaw = targetYaw - settledYaw;
-        if (isfinite(routeTargetYaw))
-          routeTargetYaw = targetYaw;
-        showAngleDebug(settledYaw);
-        Serial.printf("Turn %s %.1f deg, target yaw %.2f, settled yaw %.2f, error %.2f, %lu ms\n",
-                      turnRight ? "right" : "left", magnitude, targetYaw, settledYaw,
-                      finalError, millis() - startedAt);
-        return;
-      }
-
-      if (fabsf(rate) > 25.0f)
-        coastSeconds = constrain((settledYaw - yaw) / rate, 0.005f, 0.18f);
-      driving = false;
-    }
-    else
-    {
-      if (!driving)
-        driveStartedAt = millis();
-      driving = true;
-      drivingRight = needRight;
-      // Taper near the predicted stopping point. Allow extra torque if static friction holds the wheels.
-      float power = APPROACH_POWER_PERCENT + 2.5f * (remaining - coastDegrees);
-      if (fabsf(rate) < 3.0f)
-        power += (millis() - driveStartedAt) * 0.12f;
-      setPivotTurn(needRight, lroundf(constrain(power, (float)APPROACH_POWER_PERCENT, (float)TURN_POWER_PERCENT)));
-    }
-    delay(2);
-  }
-
-=======
   const int MAX_TURN_SPEED = 65;
   const int MIN_TURN_SPEED = 32;
   const float TURN_KP = 1.8f;
@@ -920,7 +717,6 @@ void turnGyroDegrees(float degrees, bool turnRight)
   Serial.print(travelDegrees, 1);
   Serial.print(" / ");
   Serial.println(targetDegrees, 1);
->>>>>>> transfer
   abortMotion("Gyro turn timed out");
 }
 
@@ -963,18 +759,9 @@ void RR2_encoder()
   ao();
   resetWheelEncoderCounts();
   const unsigned long startedAt = millis();
-<<<<<<< HEAD
-  do
-  {
-    if (millis() - startedAt >= 10000)
-      abortMotion("Gyro turn timed out");
-    if (!updateCompass())
-      abortMotion("Gyro read failed");
-=======
   do {
     if (millis() - startedAt >= 10000) abortMotion("Gyro turn timed out");
     if (!sampleCompass()) abortMotion("Gyro read failed");
->>>>>>> transfer
     yawAngle2 = getCompassYaw();
     direct_degree = 1000 - yawAngle2;
     runfd(50, -50);
@@ -1009,8 +796,7 @@ void testStraightNoPID(int speed, int wheel_count)
 {
   resetWheelEncoderCounts();
   long left = 0, right = 0;
-  while (speed && (left + right) / 2 < wheel_count)
-  {
+  while (speed && (left + right) / 2 < wheel_count) {
     runfd(speed, speed);
     holdDriveFor(1);
     readWheelEncoderCounts(left, right);
@@ -1022,8 +808,7 @@ static void showWheelCount(bool showLeft)
 {
   ao();
   resetWheelEncoderCounts();
-  while (sw1() == HIGH)
-  {
+  while (sw1() == HIGH) {
     long left, right;
     readWheelEncoderCounts(left, right);
     char count[24];
