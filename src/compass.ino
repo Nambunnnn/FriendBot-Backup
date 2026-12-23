@@ -39,41 +39,9 @@ static bool readGyroZ(float &rate)
   const int low = Wire.read();
   if (high < 0 || low < 0)
     return false;
-<<<<<<< HEAD
-  const int16_t raw = (int16_t)((high << 8) | low);
-  if (raw == INT16_MIN || raw == INT16_MAX)
-    return false;
-  rate = raw / GYRO_LSB_PER_DPS;
-=======
   const int16_t raw = (int16_t)(((uint16_t)high << 8) | (uint16_t)low);
   rate = raw / 65.5f; // MPU6050 set to +/-500 degrees per second in setup.
->>>>>>> transfer
   return true;
-}
-
-// Use idle gyro samples to follow slow bias changes without delaying a move.
-static void trackStationaryGyroBias(float rawRate, unsigned long now)
-{
-  static unsigned long lastCheck = 0, stillSince = 0;
-  static long lastLeft = 0, lastRight = 0;
-  const unsigned long elapsed = now - lastCheck;
-  if (lastCommand[0] || lastCommand[1])
-  {
-    stillSince = lastCheck = now;
-    return;
-  }
-  if (elapsed < 4000)
-    return;
-
-  long left, right;
-  readWheelEncoderCounts(left, right);
-  if (elapsed > COMPASS_SAMPLE_LIMIT_US || left != lastLeft || right != lastRight)
-    stillSince = now;
-  else if (now - stillSince >= 160000)
-    gyroBias += elapsed / (300000.0f + elapsed) * (rawRate - gyroBias);
-  lastLeft = left;
-  lastRight = right;
-  lastCheck = now;
 }
 
 static bool sampleCompass()
@@ -84,9 +52,6 @@ static bool sampleCompass()
 
   const unsigned long now = micros();
   const unsigned long elapsed = now - lastCompassSample;
-  if (isfinite(routeTargetYaw) && compassHasSample && elapsed > COMPASS_SAMPLE_LIMIT_US)
-    return false;
-  trackStationaryGyroBias(rate, now);
   rate -= gyroBias;
   // A single new reading cannot tell us how the robot moved during a long gap.
   if (compassHasSample && elapsed <= COMPASS_SAMPLE_LIMIT_US)
@@ -101,7 +66,7 @@ static bool sampleCompass()
 bool updateCompass()
 {
   const bool sampled = sampleCompass();
-  if (sampled && !isfinite(routeTargetYaw))
+  if (sampled)
   {
     showAngleDebug(compassYaw);
   }
@@ -123,22 +88,49 @@ float getCompassRate()
   return compassRate;
 }
 
-bool zeroYaw()
+void calibrateYaw()
 {
-  compassYaw = 0.0f;
-  lastTurnErrorYaw = 0.0f;
-  compassHasSample = false;
-<<<<<<< HEAD
-  return sampleCompass();
-}
+  static bool firstCalibration = true;
+  if (firstCalibration)
+  {
+    gyroBias = mpu.getGyroZoffset();
+    firstCalibration = false;
+  }
 
-bool calibrateYaw()
-{
-  gyroBias = mpu.getGyroZoffset();
-  return zeroYaw();
-=======
+  float total = 0.0f;
+  float lowest = 500.0f;
+  float highest = -500.0f;
+  int samples = 0;
+  long startLeft;
+  long startRight;
+  readWheelEncoderCounts(startLeft, startRight);
+  for (int i = 0; i < 20; ++i)
+  {
+    float rate;
+    if (readGyroZ(rate))
+    {
+      total += rate;
+      lowest = fminf(lowest, rate);
+      highest = fmaxf(highest, rate);
+      ++samples;
+    }
+    delay(4);
+  }
+
+  long endLeft;
+  long endRight;
+  readWheelEncoderCounts(endLeft, endRight);
+  // Keep the last offset if readings are missing or the robot is moving.
+  if (samples >= 18 && startLeft == endLeft && startRight == endRight &&
+      highest - lowest <= 2.0f && fabsf(total / samples - gyroBias) <= 2.0f)
+    gyroBias = total / samples;
+  else
+    Serial.println("Gyro zero kept previous calibration");
+
+  compassYaw = 0.0f;
+  compassRate = 0.0f;
+  compassHasSample = false;
   sampleCompass();
->>>>>>> transfer
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -184,20 +176,12 @@ void testcompass()
 
 void turncompass_RR(float targetAngle)
 {
-<<<<<<< HEAD
-  turnGyroDegrees(fabsf(targetAngle), targetAngle > 0);
-=======
   turnDegrees(fabsf(targetAngle), targetAngle > 0);
->>>>>>> transfer
 }
 
 void turncompass_LL(float targetAngle)
 {
-<<<<<<< HEAD
-  turnGyroDegrees(fabsf(targetAngle), targetAngle < 0);
-=======
   turnDegrees(fabsf(targetAngle), targetAngle < 0);
->>>>>>> transfer
 }
 
 void turn_RR_compass(int turn_degree) //   เลี้ยว ขวา โดยใช้เข็มทิศ แบบละเอียด 2 ขั้นตอน
