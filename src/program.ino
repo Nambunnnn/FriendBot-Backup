@@ -314,31 +314,17 @@ void right_turn(){
   turnEncoderRight(90);
 }
 void encoderRun(){
-<<<<<<< HEAD
-  //runForwardPIDForEncoderCounts(50, ENCODER_COUNTS_PER_WHEEL_LAP * 4);
-  black_stop();
-}
-
-// Main functions For Run
-int BASE_SPEED = 100;
-int SLOW_SPEED = 60;
-=======
   runForwardPIDForEncoderCounts(60, ENCODER_COUNTS_PER_WHEEL_LAP * ENCODER_TEST_BLOCKS);
 }
 
 // Main functions For Run
 int BASE_SPEED = 60;
 int SLOW_SPEED = 50;
->>>>>>> transfer
 
 void Go_Green(){
   runForwardPIDForEncoderCounts(BASE_SPEED, ENCODER_COUNTS_PER_WHEEL_LAP * 3);
   right_turn();
-<<<<<<< HEAD
-  runForwardPIDForEncoderCounts(BASE_SPEED,ENCODER_COUNTS_PER_WHEEL_LAP * 3 - 85);
-=======
   runForwardPIDForEncoderCounts(BASE_SPEED,ENCODER_COUNTS_PER_WHEEL_LAP * 3 - routeOffsetCounts(125));
->>>>>>> transfer
   right_turn();
   linestop();
   right_turn();
@@ -366,8 +352,7 @@ void Go_Checkpoint_2(){
   right_turn();
   runForwardPIDForEncoderCounts(BASE_SPEED, ENCODER_COUNTS_PER_WHEEL_LAP);
   left_turn();
-  goback_encoder(ENCODER_COUNTS_PER_WHEEL_LAP - 185);
-  runForwardPIDForEncoderCounts(SLOW_SPEED, ENCODER_COUNTS_PER_WHEEL_LAP * 4 - 125);
+  runForwardPIDForEncoderCounts(SLOW_SPEED, ENCODER_COUNTS_PER_WHEEL_LAP * 4);
 }
 void Go_Green_2(){
   right_turn();
@@ -381,7 +366,7 @@ void Go_Green_2(){
   left_turn();
 }
 void Go_Green_3(){
-  runForwardPIDForEncoderCounts(SLOW_SPEED, ENCODER_COUNTS_PER_WHEEL_LAP * 4 - 125);
+  runForwardPIDForEncoderCounts(SLOW_SPEED, ENCODER_COUNTS_PER_WHEEL_LAP * 4);
   left_turn();
   runForwardPIDForEncoderCounts(BASE_SPEED, ENCODER_COUNTS_PER_WHEEL_LAP * 2);
   right_turn();
@@ -391,7 +376,7 @@ void Go_Green_3(){
 
 }
 void Go_Back(){
-  runForwardPIDForEncoderCounts(BASE_SPEED, ENCODER_COUNTS_PER_WHEEL_LAP * 1 - 125);
+  runForwardPIDForEncoderCounts(BASE_SPEED, ENCODER_COUNTS_PER_WHEEL_LAP * 1);
   left_turn();
   runForwardPIDForEncoderCounts(BASE_SPEED, ENCODER_COUNTS_PER_WHEEL_LAP * 4 + routeOffsetCounts(125));
   right_turn();
@@ -408,16 +393,8 @@ void normal_motor(){
 }
 void mainProgram()
 {
-<<<<<<< HEAD
-  // The menu already displays the active program.
-  if (!sampleCompass())
-    abortMotion("Gyro read failed before route");
-  routeTargetYaw = getCompassYaw();
-  // One wheel lap is 286 encoder counts: runForwardPIDForEncoderCounts(25, ENCODER_COUNTS_PER_WHEEL_LAP);
-=======
   showScreen("Main program", "Starting");
   delay(1000);
->>>>>>> transfer
   //Go_Green();
   //normal_motor();
   Go_Green();
@@ -426,5 +403,4 @@ void mainProgram()
   Go_Green_2();
   Go_Green_3();
   Go_Back();
-  routeTargetYaw = NAN;
 }
